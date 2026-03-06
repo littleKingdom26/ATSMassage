@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>장소 평가 - ATSMassage</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .upload-section {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            background: #f8f9ff;
+            transition: all 0.3s ease;
+        }
+
+        .upload-section:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+
+        .upload-section.dragover {
+            border-color: #764ba2;
+            background: #e8ebff;
+            transform: scale(1.02);
+        }
+
+        .upload-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            margin: 20px auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .rating-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .rating-section.active {
+            display: block;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .rating-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .star {
+            font-size: 3em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .star:hover {
+            transform: scale(1.2);
+        }
+
+        .star.selected {
+            color: #ffd700;
+        }
+
+        .star-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .star-label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .comment-section {
+            margin-top: 20px;
+        }
+
+        .comment-section textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            resize: vertical;
+            min-height: 100px;
+            transition: all 0.3s ease;
+        }
+
+        .comment-section textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            display: block;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .stats-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+        }
+
+        .stats-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card .number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .notification.success {
+            background: #4caf50;
+        }
+
+        .notification.error {
+            background: #f44336;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.show {
+            display: block;
+        }
+
+        .ratings-list {
+            margin-top: 30px;
+        }
+
+        .rating-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .rating-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .rating-item-stars {
+            color: #ffd700;
+            font-size: 1.5em;
+        }
+
+        .rating-item-date {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .rating-item-comment {
+            color: #333;
+            font-size: 1em;
+            line-height: 1.5;
+        }
+
+        .rating-item-image {
+            max-width: 150px;
+            border-radius: 5px;
+            margin-top: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 0;
+                margin: 0;
+            }
+
+            .stars {
+                gap: 5px;
+            }
+
+            .star {
+                font-size: 2em;
+            }
+
+            .star-labels {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⭐ 장소 평가</h1>
+            <p>사진을 올리고 별점으로 평가해보세요!</p>
+        </div>
+
+        <div class="content">
+            <!-- 업로드 섹션 -->
+            <div class="upload-section" id="uploadSection">
+                <h2>📸 사진 업로드</h2>
+                <input type="file" id="fileInput" class="file-input" accept="image/*">
+                <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                    사진 선택하기
+                </button>
+                <img id="imagePreview" class="image-preview" alt="이미지 미리보기">
+            </div>
+
+            <!-- 평가 섹션 -->
+            <div class="rating-section" id="ratingSection">
+                <h2>⭐ 평가</h2>
+                <div class="stars">
+                    <span class="star" data-rating="1" onclick="selectRating(1)">★</span>
+                    <span class="star" data-rating="2" onclick="selectRating(2)">★</span>
+                    <span class="star" data-rating="3" onclick="selectRating(3)">★</span>
+                    <span class="star" data-rating="4" onclick="selectRating(4)">★</span>
+                    <span class="star" data-rating="5" onclick="selectRating(5)">★</span>
+                </div>
+                <div class="star-labels">
+                    <div class="star-label">1★ - 매우 나쁨</div>
+                    <div class="star-label">2★ - 나쁨</div>
+                    <div class="star-label">3★ - 보통</div>
+                    <div class="star-label">4★ - 좋음</div>
+                    <div class="star-label">5★ - 매우 좋음</div>
+                </div>
+
+                <!-- 코멘트 섹션 -->
+                <div class="comment-section">
+                    <textarea id="commentInput" placeholder="평가에 대한 코멘트를 작성하세요..."></textarea>
+                </div>
+
+                <button class="submit-btn" id="submitBtn" onclick="submitRating()">
+                    평가 완료
+                </button>
+            </div>
+
+            <!-- 로딩 -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>업로드 중...</p>
+            </div>
+
+            <!-- 통계 섹션 -->
+            <div class="stats-section">
+                <h3>📊 통계</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="number" id="totalCount">0</div>
+                        <div class="label">총 평가 수</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number" id="averageRating">0</div>
+                        <div class="label">평균 점수</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 평가 목록 -->
+            <div class="ratings-list" id="ratingsList">
+                <!-- 평가 목록이 여기에 동적으로 추가됨 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 알림 -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        let selectedRating = 0;
+        let uploadedFile = null;
+
+        // 파일 업로드
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                uploadedFile = file;
+                previewImage(file);
+            }
+        });
+
+        // 드래그 앤 드롭
+        const uploadSection = document.getElementById('uploadSection');
+        
+        uploadSection.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadSection.classList.add('dragover');
+        });
+
+        uploadSection.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+        });
+
+        uploadSection.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type.startsWith('image/')) {
+                    uploadedFile = file;
+                    previewImage(file);
+                }
+            }
+        });
+
+        // 이미지 미리보기
+        function previewImage(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('imagePreview');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 별점 선택
+        function selectRating(rating) {
+            selectedRating = rating;
+            
+            // 별점 하이라이트 제거
+            document.querySelectorAll('.star').forEach(star => {
+                star.classList.remove('selected');
+            });
+
+            // 선택된 별점 하이라이트 추가
+            for (let i = 1; i <= rating; i++) {
+                document.querySelector(`.star[data-rating="${i}"]`).classList.add('selected');
+            }
+        }
+
+        // 평가 제출
+        async function submitRating() {
+            if (!uploadedFile) {
+                showNotification('사진을 먼저 선택해주세요!', 'error');
+                return;
+            }
+
+            if (selectedRating === 0) {
+                showNotification('평가를 선택해주세요!', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+
+            // 버튼 비활성화, 로딩 표시
+            submitBtn.disabled = true;
+            loading.classList.add('active');
+
+            // 파일 업로드
+            const formData = new FormData();
+            formData.append('file', uploadedFile);
+
+            try {
+                const uploadResponse = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const uploadData = await uploadResponse.json();
+
+                if (!uploadData.success) {
+                    showNotification(uploadData.error, 'error');
+                    submitBtn.disabled = false;
+                    loading.classList.remove('active');
+                    return;
+                }
+
+                // 평가 제출
+                const ratingResponse = await fetch('/api/rating', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        filename: uploadData.filename,
+                        rating: selectedRating,
+                        comment: document.getElementById('commentInput').value
+                    })
+                });
+
+                const ratingData = await ratingResponse.json();
+
+                if (ratingData.success) {
+                    showNotification('평가가 성공적으로 저장되었습니다!', 'success');
+                    loadStats();
+                    loadRatings();
+                    resetForm();
+                } else {
+                    showNotification(ratingData.error, 'error');
+                }
+            } catch (error) {
+                showNotification('오류가 발생했습니다: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                loading.classList.remove('active');
+            }
+        }
+
+        // 통계 로드
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('totalCount').textContent = data.stats.total;
+                    document.getElementById('averageRating').textContent = data.stats.average;
+                }
+            } catch (error) {
+                console.error('통계 로드 실패:', error);
+            }
+        }
+
+        // 평가 목록 로드
+        async function loadRatings() {
+            try {
+                const response = await fetch('/api/ratings');
+                const data = await response.json();
+
+                if (data.success) {
+                    displayRatings(data.ratings);
+                }
+            } catch (error) {
+                console.error('평가 목록 로드 실패:', error);
+            }
+        }
+
+        // 평가 목록 표시
+        function displayRatings(ratings) {
+            const ratingsList = document.getElementById('ratingsList');
+            ratingsList.innerHTML = '';
+
+            ratings.slice().reverse().forEach(rating => {
+                const stars = '★'.repeat(rating.rating) + '☆'.repeat(5 - rating.rating);
+                const date = new Date(rating.date).toLocaleDateString('ko-KR');
+                const imageUrl = rating.url;
+
+                const item = document.createElement('div');
+                item.className = 'rating-item';
+                item.innerHTML = `
+                    <div class="rating-item-header">
+                        <span class="rating-item-stars">${stars}</span>
+                        <span class="rating-item-date">${date}</span>
+                    </div>
+                    ${rating.comment ? `<div class="rating-item-comment">${rating.comment}</div>` : ''}
+                    ${imageUrl ? `<img class="rating-item-image" src="${imageUrl}" alt="이미지">` : ''}
+                `;
+                ratingsList.appendChild(item);
+            });
+        }
+
+        // 폼 초기화
+        function resetForm() {
+            selectedRating = 0;
+            uploadedFile = null;
+            
+            document.getElementById('fileInput').value = '';
+            document.getElementById('commentInput').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('imagePreview').src = '';
+
+            document.querySelectorAll('.star').forEach(star => {
+                star.classList.remove('selected');
+            });
+        }
+
+        // 알림 표시
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // 페이지 로드 시 초기화
+        loadStats();
+        loadRatings();
+    </script>
+</body>
+</html>
